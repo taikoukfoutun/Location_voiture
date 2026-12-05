@@ -1,50 +1,12 @@
 import { useState } from 'react';
-import FleetShowcase from './components/FleetShowcase';
-import Login from './components/Login';
-import Register from './components/Register';
-import AdminDashboard from './components/AdminDashboard';
-import UserDashboard from './components/UserDashboard';
-import { getStoredUser, setStoredUser, logoutUser } from './db';
-
-const appGlobalStyles = `
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    min-height: 100vh;
-    background: #f8fafc;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #0f172a;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  #root {
-    width: 100%;
-    min-height: 100vh;
-    background: #f8fafc;
-  }
-
-  /* Centered Auth Stage for Login / Register */
-  .auth-stage-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2.5rem 1rem;
-    background: #f1f5f9;
-  }
-
-  /* Admin Mode wrapper */
-  .admin-stage-container {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-  }
-`;
+import FleetShowcase from './features/showcase/FleetShowcase';
+import Login from './features/auth/Login';
+import Register from './features/auth/Register';
+import AdminDashboard from './features/admin/AdminDashboard';
+import UserDashboard from './features/user/UserDashboard';
+import { getStoredUser, setStoredUser } from './api/client';
+import { logoutUser } from './api/authApi';
+import './styles/global.css';
 
 function App() {
   const [user, setUser] = useState(() => getStoredUser());
@@ -98,8 +60,6 @@ function App() {
 
   return (
     <>
-      <style>{appGlobalStyles}</style>
-
       {/* VIEW 1: PUBLIC FLEET SHOWCASE & STOREFRONT (Default for all visitors!) */}
       {currentView === 'showcase' && (
         <FleetShowcase

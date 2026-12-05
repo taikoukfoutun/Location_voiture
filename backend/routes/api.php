@@ -40,6 +40,8 @@ Route::get('/reservations', [RentalController::class, 'index']);
 Route::post('/reservations', [RentalController::class, 'store']);
 Route::put('/reservations/{id}/status', [RentalController::class, 'updateStatus']);
 Route::post('/reservations/{id}/status', [RentalController::class, 'updateStatus']);
+Route::put('/reservations/{id}/payment-status', [RentalController::class, 'updatePaymentStatus']);
+Route::post('/reservations/{id}/payment-status', [RentalController::class, 'updatePaymentStatus']);
 
 // Gestionnaires Management Routes (Super Admin)
 Route::get('/admin/gestionnaires', [GestionnaireController::class, 'index']);

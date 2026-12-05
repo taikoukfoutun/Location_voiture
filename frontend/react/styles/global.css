@@ -1,0 +1,37 @@
+﻿  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #f8fafc;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    background: #f8fafc;
+  }
+
+  /* Centered Auth Stage for Login / Register */
+  .auth-stage-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+    background: #f1f5f9;
+  }
+
+  /* Admin Mode wrapper */
+  .admin-stage-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }

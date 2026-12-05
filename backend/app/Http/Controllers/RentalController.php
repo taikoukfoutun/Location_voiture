@@ -25,12 +25,17 @@ class RentalController extends Controller
             $query->where('status', $request->query('status'));
         }
 
+        if ($request->filled('payment_status') && $request->query('payment_status') !== 'all') {
+            $query->where('payment_status', $request->query('payment_status'));
+        }
+
         if ($request->filled('search')) {
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('driver_name', 'like', "%{$search}%")
                   ->orWhere('driver_email', 'like', "%{$search}%")
                   ->orWhere('driver_license_number', 'like', "%{$search}%")
+                  ->orWhere('transaction_id', 'like', "%{$search}%")
                   ->orWhereHas('car', function ($cq) use ($search) {
                       $cq->where('brand', 'like', "%{$search}%")
                          ->orWhere('model', 'like', "%{$search}%");
@@ -39,6 +44,8 @@ class RentalController extends Controller
         }
 
         $rentals = $query->get();
+
+        $totalRevenue = Rental::where('payment_status', 'paid')->sum('total_price');
 
         return response()->json([
             'status' => 'success',
@@ -49,6 +56,9 @@ class RentalController extends Controller
                 'confirmed' => Rental::where('status', 'confirmed')->count(),
                 'rejected' => Rental::where('status', 'rejected')->count(),
                 'completed' => Rental::where('status', 'completed')->count(),
+                'paid' => Rental::where('payment_status', 'paid')->count(),
+                'unpaid' => Rental::where('payment_status', '!=', 'paid')->count(),
+                'total_revenue' => (float)$totalRevenue,
             ],
         ]);
     }
@@ -99,6 +109,10 @@ class RentalController extends Controller
             'total_price' => $request->total_price,
             'pickup_location' => $request->pickup_location ?? 'Main Concierge Showroom',
             'status' => 'pending',
+            'payment_status' => 'unpaid',
+            'payment_method' => null,
+            'transaction_id' => null,
+            'paid_at' => null,
             'admin_message' => null,
             'driver_name' => $request->driver_name ?? $user->name,
             'driver_email' => $request->driver_email ?? $user->email,
@@ -135,6 +149,8 @@ class RentalController extends Controller
         $validator = Validator::make($request->all(), [
             'status' => 'required|in:pending,confirmed,rejected,completed,cancelled',
             'admin_message' => 'nullable|string',
+            'pickup_appointment' => 'nullable|string|max:120',
+            'pickup_location' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -156,7 +172,14 @@ class RentalController extends Controller
                 $car->save();
             }
             $rental->status = 'confirmed';
-            $rental->admin_message = $request->admin_message ?? 'Reservation verified and approved. Vehicle reserved.';
+            $rental->admin_message = $request->admin_message ?: 'Reservation verified and approved. Please come to the agency to complete payment and pick up your vehicle.';
+            if ($request->filled('pickup_appointment')) {
+                $rental->pickup_appointment = $request->pickup_appointment;
+            }
+            if ($request->filled('pickup_location')) {
+                $rental->pickup_location = $request->pickup_location;
+            }
+            $rental->approved_at = now();
         } elseif ($newStatus === 'rejected') {
             // Rejection: vehicle remains or returns to 'available'
             if ($car && $car->status === 'rented') {
@@ -181,6 +204,53 @@ class RentalController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => "Reservation status updated to '{$newStatus}'.",
+            'data' => $rental->fresh(['car', 'user']),
+        ]);
+    }
+
+    /**
+     * Update payment status directly (for gestionnaires / showroom counter payments).
+     */
+    public function updatePaymentStatus(Request $request, $id)
+    {
+        $rental = Rental::with(['car', 'user'])->find($id);
+        if (!$rental) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Reservation not found.',
+            ], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'payment_status' => 'required|in:unpaid,paid,deposit_paid,refunded',
+            'payment_method' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $rental->payment_status = $request->payment_status;
+        if ($request->filled('payment_method')) {
+            $rental->payment_method = $request->payment_method;
+        }
+
+        if ($request->payment_status === 'paid' && !$rental->paid_at) {
+            $rental->paid_at = now();
+            if (!$rental->transaction_id) {
+                $rental->transaction_id = 'LV-POS-' . date('Y') . '-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+            }
+        }
+
+        $rental->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Payment status updated to '{$rental->payment_status}'.",
             'data' => $rental->fresh(['car', 'user']),
         ]);
     }

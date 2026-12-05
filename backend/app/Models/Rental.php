@@ -16,8 +16,14 @@ class Rental extends Model
         'end_date',
         'total_price',
         'pickup_location',
+        'pickup_appointment',
         'status', // 'pending', 'confirmed', 'rejected', 'completed', 'cancelled'
         'admin_message',
+        'approved_at',
+        'payment_status', // 'unpaid', 'paid', 'deposit_paid', 'refunded'
+        'payment_method', // 'showroom'
+        'transaction_id',
+        'paid_at',
         'driver_name',
         'driver_email',
         'driver_phone',
@@ -36,6 +42,8 @@ class Rental extends Model
             'end_date' => 'date',
             'driver_license_expiry' => 'date',
             'total_price' => 'decimal:2',
+            'approved_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
     }
 

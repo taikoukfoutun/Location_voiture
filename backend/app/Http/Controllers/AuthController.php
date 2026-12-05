@@ -65,6 +65,8 @@ class AuthController extends Controller
         ], 201);
     }
 
+
+    
     /**
      * Handle user login.
      */

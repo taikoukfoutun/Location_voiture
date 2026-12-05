@@ -88,6 +88,10 @@ class CarController extends Controller
         ]);
     }
 
+
+
+
+
     /**
      * Store a newly created car in storage.
      */
@@ -116,8 +120,10 @@ class CarController extends Controller
             ], 422);
         }
 
-        $data = $validator->validated();
-        $data['status'] = $data['status'] ?? 'available';
+        $data = $validator->validated(); // Laravel extracts only the fields that passed validation
+
+        $data['status'] = $data['status'] ?? 'available'; //since the gestionnere didnt signal it token it`s available
+
 
         // Process uploaded image to frontend/react/assets/cars
         if ($request->hasFile('image')) {
@@ -131,7 +137,7 @@ class CarController extends Controller
             $data['image'] = '/react/assets/luxury_coastal_car.jpg';
         }
 
-        $car = Car::create($data);
+        $car = Car::create($data); // now we move to car.php so laravel could talk to db 
 
         return response()->json([
             'status' => 'success',
@@ -139,6 +145,10 @@ class CarController extends Controller
             'data' => $car,
         ], 201);
     }
+
+
+
+
 
     /**
      * Display the specified car.
@@ -227,6 +237,10 @@ class CarController extends Controller
         ]);
     }
 
+
+
+
+
     /**
      * Remove the specified car from storage.
      */
@@ -241,7 +255,7 @@ class CarController extends Controller
             ], 404);
         }
 
-        // Safeguard 1: Status check
+        //  Status check
         if ($car->status === 'rented') {
             return response()->json([
                 'status' => 'error',
